@@ -1,0 +1,30 @@
+name: Dependency security resolution probe
+on:
+  push:
+    branches: [codex/senior-transfer-security-probe]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Export lockfile
+        run: |
+          node --input-type=module -e 'import { readFileSync } from "node:fs"; import { gzipSync } from "node:zlib"; import { createHash } from "node:crypto"; const bytes=readFileSync("package-lock.json"); const b=gzipSync(bytes).toString("base64"); console.log("LOCK_SHA256:"+createHash("sha256").update(bytes).digest("hex")); for(let i=0;i<b.length;i+=3000) console.log("LOCK_B64:"+b.slice(i,i+3000))'
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --omit=dev
+      - run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+      - run: npm test
+      - run: npm run typecheck:services
+      - name: SVG optimizer smoke
+        run: |
+          node --input-type=module -e 'import { optimize } from "svgo"; const result=optimize("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><style>.x{fill:red}</style><rect class=\"x\" width=\"10\" height=\"10\"/></svg>", { multipass: true }); if (!result.data.includes("<svg") || !result.data.includes("red")) throw Error(result.data); console.log(result.data)'
