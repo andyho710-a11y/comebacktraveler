@@ -10,13 +10,18 @@ const pricing = read('src/features/services/data/transfer-pricing.json');
 const schema = JSON.parse(html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1]);
 
 test('phase 1 homepage targets senior transport and preserves the canonical service URL', () => {
-  assert.match(html, /<title>高雄長輩安心接送｜醫院陪診、高鐵機場接送、半日全日包車<\/title>/);
+  assert.match(html, /<title>高雄長輩安心接送｜醫院陪診、高鐵接送、機場送機、半日全日包車<\/title>/);
   assert.match(html, /<h1[^>]*>高雄長輩安心接送/);
   assert.match(html, /高雄出發/);
   assert.match(html, /家人可代為預約/);
-  for (const label of ['左營高鐵・機場接送', '半日・全日包車', '事先確認上下車地點', '可詢問陪同及等候', '費用事先確認']) assert.ok(html.includes(label), label);
+  for (const label of ['左營高鐵接送・機場送機', '半日・全日包車', '事先確認上下車地點', '可詢問陪同及等候', '費用事先確認']) assert.ok(html.includes(label), label);
   assert.equal(schema.url, 'https://comebacktraveler.com/services');
-  for (const type of ['長輩接送','醫院接送','高鐵接送','機場接送','半日包車','全日包車','一般陪診','長途接送']) assert.ok(schema.serviceType.includes(type));
+  for (const type of ['長輩接送','醫院接送','高鐵接送','機場送機','半日包車','全日包車','一般陪診','長途接送']) assert.ok(schema.serviceType.includes(type));
+  assert.ok(!schema.serviceType.includes('機場接送'));
+  assert.match(schema.description, /機場僅提供送機，不提供接機/);
+  assert.match(html, /機場僅提供單程送機服務（前往機場），不提供接機。/);
+  assert.match(html, /不提供接機或從機場出發的接送/);
+  assert.doesNotMatch(html, /機場接送/);
   assert.deepEqual(schema.offers.map(offer => offer.price), [2800, 3200, 4200]);
   assert.match(html, /不含醫療照護、搬抱移位或專業病情解讀/);
   assert.match(html, /詢問不等於預約成立/);
