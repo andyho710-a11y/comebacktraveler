@@ -46,15 +46,18 @@ const communityLinks = [
             <div><span>取貨方式</span><strong>高雄自取（待定）</strong></div>
             <div><span>售價</span><strong>尚未確認</strong></div>
           </div>
-          <a class="primary" href={groupBuy.facebookUrl} target="_blank" rel="noopener noreferrer" data-gb-event="interest_facebook">到 Facebook 社團登記興趣</a>
-          <p class="small">加入社團後，於首團公告留言希望購買的盒數及偏好取貨區域。表達意向不代表付款、承諾購買或保留庫存。請勿公開留言電話、詳細地址或付款資料。</p>
+          <div class="interest-actions">
+            {groupBuy.lineUrl && <a class="primary" href={groupBuy.lineUrl} target="_blank" rel="noopener noreferrer" data-gb-event="interest_line">加入 LINE 社群表達興趣</a>}
+            <a class={groupBuy.lineUrl ? 'secondary' : 'primary'} href={groupBuy.facebookUrl} target="_blank" rel="noopener noreferrer" data-gb-event="interest_facebook">到 Facebook 社團登記興趣</a>
+          </div>
+          <p class="small">加入 LINE 或 Facebook 社群後，告訴我們希望購買的盒數及偏好取貨區域。表達意向不代表付款、承諾購買或保留庫存。請勿公開留言電話、詳細地址或付款資料。</p>
         </div>
       </article>
     </section>
     <section class="info">
       <h2>團購怎麼進行？</h2>
       <div class="steps">
-        <div><span>01</span><h3>表達興趣</h3><p>加入 Facebook 社團，於首團公告留言希望購買的數量及偏好取貨區域。</p></div>
+        <div><span>01</span><h3>表達興趣</h3><p>加入 LINE 或 Facebook 社群，告訴我們希望購買的數量及偏好取貨區域。</p></div>
         <div><span>02</span><h3>確認商品</h3><p>成團前公告實際品項、售價、食品標示與取貨條件。</p></div>
         <div><span>03</span><h3>正式開團</h3><p>確認訂購後，才會另行通知付款與取貨方式。</p></div>
       </div>
@@ -119,6 +122,9 @@ const communityLinks = [
   .product-art img { width:100%; height:auto; display:block; }
   .art-copy { font-size:12px; color:#ffe9cf; padding:0 12px 12px; }
   .product-details { padding:32px; min-width:0; }
+  .interest-actions { display:flex; flex-wrap:wrap; gap:10px; }
+  .interest-actions a { max-width:100%; text-align:center; }
+  @media(max-width:720px){.interest-actions a{width:100%}}
   .status { color:var(--reading-accent); font-size:.88rem; font-weight:700; margin:0 0 10px; }
   h3 { font:800 23px/1.4 'Noto Serif TC',serif; margin:0 0 12px; }
   .product-details p:not(.status) { color:var(--reading-muted); }
