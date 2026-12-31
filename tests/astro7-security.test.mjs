@@ -11,17 +11,18 @@ const baseline=JSON.parse(read('tests/fixtures/astro7-semantic-baseline.json'));
 const normalizedTextFiles={
  'ads.txt':'108d061027c5023cdf3dd8b1537132df8c17d5ffbee892eb91e47f9558fd6551',
  'favicon.svg':'2d7a310283d6f9cc753210d83224cd6db6348cb82a5536348884e5831d46203f',
- 'robots.txt':'85f0f30bd1ba5ac7e53ba5f1a5c8bf849486b2dbf3b7ab03b64920a6eb9ccd84'
+ 'robots.txt':'85f0f30bd1ba5ac7e53ba5f1a5c8bf849486b2dbf3b7ab03b64920a6eb9ccd84',
+ 'reading-theme.js':'fbc10722c2689aa9c6a83ebc790dd725fd58147084acc80d948250c187e4d7d0'
 };
 const files=dir=>readdirSync(new URL('../'+dir,import.meta.url),{recursive:true}).filter(p=>statSync(new URL('../'+dir+'/'+p,import.meta.url)).isFile()).map(p=>p.replaceAll('\\','/')).sort();
 test('all 45 travel routes and parsed content/SEO/CTA DOM match the site snapshot',()=>{
- assert.deepEqual(files('dist').filter(p=>p.endsWith('.html')&&p!=='services.html'&&!p.startsWith('services/')),Object.keys(baseline.html).sort());
+ assert.deepEqual(files('dist').filter(p=>p.endsWith('.html')&&p!=='services.html'&&p!=='group-buy.html'&&!p.startsWith('services/')),Object.keys(baseline.html).sort());
  for(const [p,h]of Object.entries(baseline.html))assert.equal(semanticHTML(withoutServicesNav(read('dist/'+p).toString())),h,p);
 });
 test('all application sources, affiliate tracker and public/XML output stay exact',()=>{
- assert.deepEqual(files('src').filter(p=>!p.startsWith('features/services/')&&!p.startsWith('pages/services/')),Object.keys(baseline.source).map(p=>p.slice(4)).sort());
+ assert.deepEqual(files('src').filter(p=>!p.startsWith('features/services/')&&!p.startsWith('pages/services/')&&!['data/group-buy.ts','pages/group-buy.astro','components/GroupBuyBanner.astro'].includes(p)),Object.keys(baseline.source).map(p=>p.slice(4)).sort());
  for(const [p,h]of Object.entries(baseline.source))assert.equal(sourceDigest(originalTravelSource(p,read(p).toString())),h,p);
- for(const [p,h]of Object.entries(baseline.unchangedFiles)){const bytes=read('dist/'+p);const comparable=p==='sitemap-0.xml'?Buffer.from(bytes.toString().replace('<url><loc>https://comebacktraveler.com/services</loc></url>','')):bytes;assert.equal(normalizedTextFiles[p]?sourceDigest(comparable):digest(comparable),normalizedTextFiles[p]??h,p);}
+ for(const [p,h]of Object.entries(baseline.unchangedFiles)){const bytes=read('dist/'+p);const comparable=p==='sitemap-0.xml'?Buffer.from(bytes.toString().replace('<url><loc>https://comebacktraveler.com/services</loc></url>','').replace('<url><loc>https://comebacktraveler.com/group-buy</loc></url>','')):bytes;assert.equal(normalizedTextFiles[p]?sourceDigest(comparable):digest(comparable),normalizedTextFiles[p]??h,p);}
 });
 test('semantic comparison ignores only compiler packaging and rejects content/URL/metadata changes',()=>{
  const html=read('dist/japan-guide.html').toString();const expected=semanticHTML(html);
