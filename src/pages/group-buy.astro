@@ -1,0 +1,140 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { groupBuy, interestMailto } from '../data/group-buy';
+const shareUrl = groupBuy.pageUrl;
+const communityLinks = [
+  { label: '加入 LINE 社群', url: groupBuy.lineUrl, channel: 'line' },
+  { label: '加入 Facebook 社團', url: groupBuy.facebookUrl, channel: 'facebook' },
+].filter(link => link.url);
+---
+
+<BlogLayout title="重來好物｜高雄在地團購" description="高雄在地精選好物，首團年節綜合堅果禮盒意向調查。先確認需求、再安排取貨，尚未開放付款。" ogImage="/group-buy-cover.jpg" schemaType="WebPage">
+  <SiteNav current="group-buy" />
+  <main class="gb">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">重來好物 · 高雄在地團購</p>
+        <h1>好物一起買，<br/>過年更有味。</h1>
+        <p class="intro">從高雄出發，挑選值得分享的日常好物。先了解大家的需求，再向供應商確認價格與取貨安排。</p>
+        <a class="primary" href="#first-group" data-gb-event="view_first_group">看看首團商品 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-note">
+        <span>首團籌備中</span>
+        <strong>年節綜合堅果禮盒</strong>
+        <p>高雄自取規劃中<br/>不囤貨、不預收款</p>
+        <div class="note-bottom">2027 新春試團</div>
+      </div>
+    </section>
+    <section class="first" id="first-group">
+      <div class="section-heading">
+        <h2>首團好物</h2>
+        <p>先收集意向，達到試團目標後確認供貨。</p>
+      </div>
+      <article class="product">
+        <div class="product-art">
+          <img src="/group-buy-cover.jpg" alt="重來好物高雄團購品牌主題：年節堅果與紅包示意" width="1400" height="731" loading="lazy" />
+          <div class="art-copy">主題示意 · 非實際商品照片</div>
+        </div>
+        <div class="product-details">
+          <p class="status">籌備中 · 非正式訂購</p>
+          <h3>{groupBuy.product}</h3>
+          <p>適合年節分享與送禮。品牌、份量、成分、產地、過敏原、效期及售價將在確認供貨後公布。</p>
+          <div class="facts">
+            <div><span>試團目標</span><strong>{groupBuy.goal} 盒意向</strong></div>
+            <div><span>取貨方式</span><strong>高雄自取（待定）</strong></div>
+            <div><span>售價</span><strong>尚未確認</strong></div>
+          </div>
+          <a class="primary" href={interestMailto()} data-gb-event="interest_email">我有興趣（Email）</a>
+          <p class="small">將開啟你的郵件程式。寄出意向不代表付款、承諾購買或保留庫存。</p>
+        </div>
+      </article>
+    </section>
+    <section class="info">
+      <h2>團購怎麼進行？</h2>
+      <div class="steps">
+        <div><span>01</span><h3>表達興趣</h3><p>告訴我們希望購買的數量及偏好取貨區域。</p></div>
+        <div><span>02</span><h3>確認商品</h3><p>成團前公告實際品項、售價、食品標示與取貨條件。</p></div>
+        <div><span>03</span><h3>正式開團</h3><p>確認訂購後，才會另行通知付款與取貨方式。</p></div>
+      </div>
+    </section>
+    <section class="community">
+      <div><h2>跟上下一團</h2><p>團購消息、商品規格與取貨安排，將集中在新團購社群與此頁公告。</p></div>
+      <div class="community-actions">
+        {communityLinks.map(link => <a class="secondary" href={link.url} target="_blank" rel="noopener noreferrer" data-gb-event={`join_${link.channel}`}>{link.label}</a>)}
+        {!groupBuy.lineUrl && <p class="small">LINE 專屬社群籌備中，開放後會在此公布邀請連結。</p>}
+        <button type="button" class="secondary" id="gb-share" data-share-url={shareUrl} data-gb-event="share_group_buy">分享團購頁</button>
+        <a class="text-link" href="/contact">聯絡我們</a>
+        <span id="gb-share-status" class="small" role="status"></span>
+      </div>
+    </section>
+    <p class="footer-note">本頁僅為試營運意向調查，並非正式食品販售公告。<a href="/privacy">隱私權政策</a></p>
+  </main>
+  <SiteFooter />
+</BlogLayout>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-gb-event]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (typeof window.gtag === 'function') window.gtag('event', 'group_buy_interaction', {
+          action: el.dataset.gbEvent, page_path: window.location.pathname
+        });
+      });
+    });
+    const button = document.getElementById('gb-share');
+    const status = document.getElementById('gb-share-status');
+    button?.addEventListener('click', async () => {
+      const url = button.dataset.shareUrl;
+      try {
+        if (navigator.share) { await navigator.share({ title: '重來好物｜高雄團購', url }); }
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(url); status.textContent = '已複製團購頁網址'; }
+        else { status.textContent = url; }
+      } catch (error) {
+        if (error?.name !== 'AbortError') status.textContent = '請複製網址：' + url;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .gb { max-width: 1120px; margin: auto; padding: 32px 24px 48px; font: 16px/1.7 'Noto Sans TC', sans-serif; color: var(--reading-ink); }
+  .hero { background: #183d36; color: #fff8e6; border-radius: 24px; padding: clamp(28px,5vw,64px); display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 40px; }
+  .eyebrow { color: #d8c19a; font-size: .88rem; letter-spacing: .08em; font-weight: 700; margin: 0 0 12px; }
+  h1 { font: 900 clamp(36px,6vw,64px)/1.2 'Noto Serif TC', serif; margin: 0 0 18px; letter-spacing: -.035em; }
+  .intro { color:#eee6d7; max-width: 480px; margin:0 0 24px; }
+  .primary,.secondary { display:inline-flex; align-items:center; justify-content:center; gap: .65em; min-height:48px; border-radius:9px; padding:11px 19px; font:700 15px/1.4 'Noto Sans TC',sans-serif; text-decoration:none; cursor:pointer; }
+  .primary { background:#e6bd7a; color:#16382e; border:1px solid #e6bd7a; }
+  .primary:hover { background:#f2d29d; }
+  .hero-note { border:1px solid #d8c19a6b; border-radius:18px; padding:28px; background:#244940; }
+  .hero-note span { display:block; color:#f0d4a2; font-size:.85rem; }
+  .hero-note strong { display:block; font:900 30px/1.45 'Noto Serif TC',serif; margin: 10px 0; }
+  .hero-note p { color:#e7eddf; margin:10px 0 24px; }
+  .note-bottom { border-top:1px solid #d8c19a6b; padding-top:12px; font-size: .85rem; color:#d8c19a; }
+  section:not(.hero) { margin-top:42px; }
+  h2 { font:900 28px/1.4 'Noto Serif TC',serif; margin:0 0 8px; }
+  .section-heading p,.community p { margin:0 0 16px; color:var(--reading-muted); }
+  .product { display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.2fr); border:1px solid var(--reading-border); border-radius:18px; overflow:hidden; background:var(--reading-warm); }
+  .product-art { min-height:260px; background:#183d36; color:#fff4dc; display:flex; justify-content:center; flex-direction:column; gap:14px; text-align:center; }
+  .product-art img { width:100%; height:auto; display:block; }
+  .art-copy { font-size:12px; color:#ffe9cf; padding:0 12px 12px; }
+  .product-details { padding:32px; min-width:0; }
+  .status { color:var(--reading-accent); font-size:.88rem; font-weight:700; margin:0 0 10px; }
+  h3 { font:800 23px/1.4 'Noto Serif TC',serif; margin:0 0 12px; }
+  .product-details p:not(.status) { color:var(--reading-muted); }
+  .facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:18px 0; margin:12px 0; border-block:1px solid var(--reading-border); }
+  .facts span,.facts strong { display:block; overflow-wrap:anywhere; }.facts span{font-size:12px;color:var(--reading-muted)}.facts strong{font-size:15px;margin-top:4px}
+  .small { font-size:13px; color:var(--reading-muted); margin:12px 0 0; overflow-wrap:anywhere; }
+  .steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .steps div { border:1px solid var(--reading-border); border-radius:14px; padding:20px; }
+  .steps span { color:var(--reading-accent); font-weight:700; font-size:15px; }.steps h3 { font-size:20px; margin:7px 0; }.steps p{font-size:15px;color:var(--reading-muted);margin:0;}
+  .community { border:1px solid var(--reading-border); border-radius:18px; padding:26px; display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center; background:var(--reading-warm); }
+  .community-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }.community-actions .small { flex-basis:100%;margin:0; }
+  .secondary { background:var(--reading-paper); border:1px solid var(--reading-border); color:var(--reading-ink); }
+  .secondary:hover { border-color:var(--reading-accent); }
+  .text-link,.footer-note a { color:var(--reading-accent); }
+  .footer-note { font-size:13px; color:var(--reading-muted); margin-top:28px; }
+  :is(a,button):focus-visible { outline:3px solid #c88531; outline-offset:3px; }
+  @media(max-width:720px){.gb{padding:18px 16px 28px}.hero,.product,.community{grid-template-columns:1fr;gap:20px}.hero{padding:28px}.hero-note{padding:20px}.product-art{min-height:230px}.product-details{padding:22px}.steps{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.community{padding:20px}.product-details .primary{width:100%}}
+</style>
